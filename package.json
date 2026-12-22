@@ -1,0 +1,27 @@
+{
+  "name": "attendance-checker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "migrate": "node --env-file-if-exists=.env scripts/migrate.js",
+    "roster:import": "node --env-file-if-exists=.env scripts/import-roster.js",
+    "demo:seed": "node --env-file-if-exists=.env scripts/seed-demo.js",
+    "test": "node --test test/*.test.js",
+    "test:load": "node scripts/load-test.js"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.0.0",
+    "@fastify/formbody": "^8.0.0",
+    "@vercel/functions": "^4.0.7",
+    "csv-parse": "^7.0.3",
+    "fastify": "^5.0.0",
+    "pg": "^8.0.0",
+    "qrcode": "^1.5.0",
+    "write-excel-file": "^4.1.21"
+  }
+}

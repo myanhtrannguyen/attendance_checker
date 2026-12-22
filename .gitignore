@@ -1,0 +1,36 @@
+# Biến môi trường cục bộ. Chỉ đưa mẫu cấu hình ở thư mục gốc vào Git.
+.env
+.env.*
+*.env
+*.env.*
+.envrc
+.envrc.*
+!/.env.example
+
+# Thông tin xác thực và khóa riêng.
+.npmrc
+.netrc
+.ssh/
+secrets/
+private/
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Danh sách sinh viên, kết quả điểm danh và bản sao cơ sở dữ liệu.
+*.csv
+*.csv.gz
+*.tsv
+*.xls
+*.xlsx
+*.xlsm
+*.dump
+*.sql.gz
+backups/
+
+# Tệp cục bộ và nhật ký.
+node_modules/
+.vercel/
+.DS_Store
+*.log

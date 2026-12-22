@@ -1,0 +1,9 @@
+/.git/
+/.vercel/
+/node_modules/
+/.env
+/.env.*
+/private/
+**/*.csv
+**/*.xlsx
+**/*.log

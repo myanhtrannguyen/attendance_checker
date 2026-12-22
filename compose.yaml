@@ -1,0 +1,70 @@
+x-node: &node
+  build: .
+  image: attendance-checker:local
+  environment:
+    NODE_ENV: ${NODE_ENV:-production}
+    BASE_URL: ${BASE_URL:?Set BASE_URL}
+    APP_SECRET: ${APP_SECRET:?Set APP_SECRET}
+    ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD}
+    MICROSOFT_FORM_URL: ${MICROSOFT_FORM_URL:-}
+    DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL}
+    DB_POOL_MAX: ${DB_POOL_MAX:-12}
+    HOST: 0.0.0.0
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: attendance
+      POSTGRES_USER: attendance
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U attendance -d attendance']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    <<: *node
+    command: [npm, run, migrate]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    <<: *node
+    init: true
+    restart: unless-stopped
+    command: [node, src/server.js]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    deploy:
+      replicas: 3
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 6s
+      retries: 5
+      start_period: 5s
+
+  gateway:
+    image: nginx:1.28-alpine
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:${GATEWAY_PORT:-8080}:8080'
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/nginx.conf:ro
+    ulimits:
+      nofile:
+        soft: 32768
+        hard: 32768
+    depends_on:
+      app:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
